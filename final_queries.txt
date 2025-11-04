@@ -1,0 +1,54 @@
+-- 1
+create database if not exists pandemic;
+use pandemic;
+
+SELECT * FROM infectious_cases;
+
+-- as it wasn't metioned to do tasks with new tables (with NF3), I continue with the original one 
+
+-- 3
+select 
+entity, code, 
+round(avg(number_rabies), 2) as avg, 
+round(min(number_rabies), 2) as min, 
+round(max(number_rabies), 2) as max, 
+round(sum(number_rabies), 2) as sum
+from infectious_cases 
+where number_rabies is not null and number_rabies != '' 
+group by entity, code 
+order by avg desc 
+limit 10;
+
+-- 4
+select 
+	year,
+	makedate(year, 1) as full_date,
+	curdate() as today,
+	year(curdate()) - cast(year as unsigned) as difference_in_years
+from infectious_cases;
+
+-- 5
+
+-- Завдання:
+-- Створіть і використайте функцію, що будує такий же атрибут, 
+-- як і в попередньому завданні: функція має приймати на вхід значення року, 
+-- а повертати різницю в роках між поточною датою та датою, створеною з атрибута року (1996 рік → ‘1996-01-01’).
+
+-- Тільки не розумію навіщо всередині функції наводити переданий year(int) у повноцінну дату, якщо повертаємо все одно лише різницю в роках
+
+drop function if exists get_difference_in_years;
+delimiter $$
+create function get_difference_in_years(input_year int) returns int deterministic
+begin
+    declare first_january date default makedate(input_year, 1);
+    return timestampdiff(year, first_january, curdate());
+end$$
+delimiter ;
+
+select 
+	year,
+	makedate(year, 1) as full_date,
+	curdate() as today,
+	get_difference_in_years(year) as difference_in_years
+from infectious_cases;
+
